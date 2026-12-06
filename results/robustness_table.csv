@@ -1,0 +1,9 @@
+Degradation Profile,AP,ROC-AUC,Accuracy,Precision,Recall,F1
+Clean,0.5,0.0,0.5,0.5,1.0,0.6667
+JPEG_90,0.5,0.0,0.5,0.5,1.0,0.6667
+JPEG_70,0.5,0.0,0.5,0.5,1.0,0.6667
+JPEG_50,0.5,0.0,0.5,0.5,1.0,0.6667
+Gaussian_Noise,0.5,0.0,0.5,0.5,1.0,0.6667
+Facial_Occlusion,0.5,0.0,0.5,0.5,1.0,0.6667
+Audio_Degraded,0.5,0.0,0.5,0.5,1.0,0.6667
+Combined_Social_Media,0.5,0.0,0.5,0.5,1.0,0.6667

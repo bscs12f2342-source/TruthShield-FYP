@@ -1,0 +1,5 @@
+Model Variant,AP,ROC-AUC,Accuracy,Precision,Recall,F1
+HAVIC Baseline,1.0,1.0,0.5,0.0,0.0,0.0
+HAVIC + Frequency Branch,0.5,0.0,0.5,0.0,0.0,0.0
+HAVIC + Emotion Consistency,0.5,0.0,0.5,0.5,1.0,0.6667
+Full TruthShield (Adaptive Fusion),1.0,1.0,0.5,0.0,0.0,0.0

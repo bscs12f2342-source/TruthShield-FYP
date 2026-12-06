@@ -53,6 +53,33 @@ class TruthShieldDetector(nn.Module):
             missing, unexpected = self.havic_backbone.load_state_dict(sd, strict=False)
             print(f"Loaded HAVIC weights. Missing: {len(missing)}, Unexpected: {len(unexpected)}")
 
+        if self.freeze_backbone:
+            for name, param in self.havic_backbone.named_parameters():
+                if not any(kw in name for kw in ['classifier', 'pool_v', 'pool_a', 'AudioTokenReducer', 'VisualTokenReducer']):
+                    param.requires_grad = False
+            print("HAVIC backbone frozen (except classifier/reducer/pooling heads).")
+
+        self.truthshield_freq = FrequencyArtifactNet(
+            in_channels=3,
+            embed_dim=freq_embed_dim
+        ) if use_frequency else None
+
+        self.truthshield_emotion = FacialVocalEmotionConsistency(
+            visual_backbone="resnet18",
+            pretrained=False,
+            embed_dim=emotion_embed_dim
+        ) if use_emotion else None
+
+        self.truthshield_fusion = TruthShieldAdaptiveFusion(
+            havic_dim=3072,
+            freq_dim=freq_embed_dim,
+            emotion_dim=emotion_embed_dim,
+            num_classes=num_classes,
+            use_frequency=use_frequency,
+            use_emotion=use_emotion,
+            fusion_type=fusion_type
+        )
+
     def extract_havic_features(self, audio: torch.Tensor, video: torch.Tensor) -> torch.Tensor:
         video_3, video_6, video_9, video_12 = self.havic_backbone.visual_encoder(video)
         audio_3, audio_6, audio_9, audio_12 = self.havic_backbone.audio_encoder(audio)
@@ -160,31 +187,3 @@ class TruthShieldDetector(nn.Module):
             'fusion_type': self.fusion_type,
             'freeze_backbone': self.freeze_backbone,
         }
-
-        if self.freeze_backbone:
-            for name, param in self.havic_backbone.named_parameters():
-                if not any(kw in name for kw in ['classifier', 'pool_v', 'pool_a', 'AudioTokenReducer', 'VisualTokenReducer']):
-                    param.requires_grad = False
-            print("HAVIC backbone frozen (except classifier/reducer/pooling heads).")
-
-        self.truthshield_freq = FrequencyArtifactNet(
-            in_channels=3,
-            embed_dim=freq_embed_dim
-        ) if use_frequency else None
-
-        self.truthshield_emotion = FacialVocalEmotionConsistency(
-            visual_backbone="resnet18",
-            pretrained=False,
-            embed_dim=emotion_embed_dim
-        ) if use_emotion else None
-
-        self.truthshield_fusion = TruthShieldAdaptiveFusion(
-            havic_dim=3072,
-            freq_dim=freq_embed_dim,
-            emotion_dim=emotion_embed_dim,
-            num_classes=num_classes,
-            use_frequency=use_frequency,
-            use_emotion=use_emotion,
-            fusion_type=fusion_type,
-            dropout_rate=dropout_rate
-        )
