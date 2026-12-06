@@ -1,0 +1,7 @@
+# TruthShield added modules for fine-weight initialization & checkpoint loading
+# Register prefixes of new modules so initialize_finetune_weights.py and
+# checkpoint loaders load pretrained HAVIC weights cleanly without missing-key errors.
+
+truthshield_fusion
+truthshield_freq
+truthshield_emotion

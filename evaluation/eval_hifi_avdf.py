@@ -1,3 +1,11 @@
+# -*- coding: utf-8 -*-
+"""
+eval_hifi_avdf.py
+------------------
+Evaluation bridge for running HAVIC / TruthShield inference pipeline
+on the HiFi-AVDF dataset (JielunPeng/HiFi-AVDF from Hugging Face).
+"""
+
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
@@ -147,6 +155,46 @@ def parse_args() -> argparse.Namespace:
         default=False,
         help="Print detailed logs",
     )
+    # Model variant and TruthShield ablation flags
+    parser.add_argument(
+        "--model_variant",
+        type=str,
+        default="havic_baseline",
+        choices=["havic_baseline", "truthshield"],
+        help="Model variant to evaluate: havic_baseline or truthshield",
+    )
+    parser.add_argument(
+        "--use_frequency",
+        action="store_true",
+        default=True,
+        help="Enable Frequency Artifact Branch in TruthShield",
+    )
+    parser.add_argument(
+        "--no_use_frequency",
+        dest="use_frequency",
+        action="store_false",
+        help="Disable Frequency Artifact Branch in TruthShield",
+    )
+    parser.add_argument(
+        "--use_emotion",
+        action="store_true",
+        default=True,
+        help="Enable Facial-Vocal Emotion Consistency Branch in TruthShield",
+    )
+    parser.add_argument(
+        "--no_use_emotion",
+        dest="use_emotion",
+        action="store_false",
+        help="Disable Facial-Vocal Emotion Consistency Branch in TruthShield",
+    )
+    parser.add_argument(
+        "--fusion_type",
+        type=str,
+        default="gated_attention",
+        choices=["gated_attention", "transformer", "concat_mlp"],
+        help="Adaptive fusion strategy for TruthShield",
+    )
+
     parser.add_argument(
         "--skip_video_download",
         action="store_true",
